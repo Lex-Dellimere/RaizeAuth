@@ -1,8 +1,4 @@
 // tests/teststore: TEST-ONLY in-memory stores (RaCredStore, RaCounterStore,
-// RaTokenStore) shared by the test programs (store_test, login_test). Not part of the library. It has no fn main, so
-// mbuild does not treat it as a test program. Credential slots are fixed:
-// "ada" (owner 1, enabled) and "bob" (owner 2, disabled), both without a hash
-// until ra_store_cred_set_hash / ra_set_password gives them one.
 
 import "std/mem";
 import "raize_auth/auth";
@@ -188,7 +184,6 @@ fn tst_ctr_prune(ctx: rawptr, now: int64, before: int64) -> int32 {
   return removed;
 }
 
-// Fills all three stores over db and points stores at them.
 export fn tst_bind(stores: RaStores*, cs: RaCredStore*, ks: RaCounterStore*, ts: RaTokenStore*, db: TstDb*) {
   cs->ctx = (rawptr)db;
   cs->get = &tst_cred_get;

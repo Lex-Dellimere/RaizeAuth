@@ -1,8 +1,4 @@
 // tests/login_test: src/login.mettle (ra_auth_init, ra_set_password, ra_login
-// with lockout and rehash, ra_lockout_clear) over the shared in-memory backend
-// in teststore.mettle. Times are plain int64 values; there is no clock. A test
-// program (Argon2id is too slow for @test); `mbuild test` builds and runs it,
-// `-r` in release.
 
 import "std/io";
 import "std/mem";
@@ -18,7 +14,6 @@ fn check(name: string, ok: bool) {
   }
 }
 
-// A fresh handle over `st` with ada's password set to "correct horse".
 fn fresh(a: RaAuth*, st: RaStores*, cfg: RaConfig*) -> bool {
   if (ra_auth_init(a, cfg, st) != RA_OK) { return false; }
   return ra_set_password(a, 1, "correct horse") == RA_OK;
@@ -35,7 +30,6 @@ fn main() -> int32 {
   var ts: RaTokenStore;
   tst_bind(&st, &cs, &ks, &ts, &db);
 
-  // ---- 1. config and init ----
   var cfg: RaConfig;
   ra_config_defaults(&cfg);
   check("defaults preset", cfg.pw_preset == CR_PW_INTERACTIVE);
@@ -83,12 +77,10 @@ fn main() -> int32 {
   bad.pw_preset = 99;
   check("init preset 99", ra_auth_init(&a0, &bad, &st) == RA_E_USAGE);
 
-  // ---- 2. set password ----
   check("set ada", ra_set_password(&a, 1, "correct horse") == RA_OK);
   check("set short", ra_set_password(&a, 1, "short") == RA_E_INVALID);
   check("set owner 99", ra_set_password(&a, 99, "correct horse") == RA_E_NOT_FOUND);
 
-  // ---- 3. login ----
   var cred: RaCredential;
   check("cred ada", ra_store_cred_get(&cs, "ada", &cred) == RA_OK);
   var ada: int64 = cred.owner;
@@ -119,7 +111,6 @@ fn main() -> int32 {
   check("login disabled", ra_login(&a, "bob", "correct horse", now, &owner) == RA_E_DENIED);
   check("login disabled owner 0", owner == 0);
 
-  // ---- 4. lockout (lock_max 3, window 100, lock_for 50) ----
   var lcfg: RaConfig;
   ra_config_defaults(&lcfg);
   lcfg.lock_max = 3;
@@ -144,7 +135,6 @@ fn main() -> int32 {
   check("lock over", ra_login(&l, "ada", "correct horse", 1050, &owner) == RA_OK);
   check("lock over owner", owner == ada);
 
-  // Success clears the counter: 2 wrong, 1 right, 2 wrong -> not locked.
   check("clr wrong 1", ra_login(&l, "ada", "wrong one", 3000, &owner) == RA_E_DENIED);
   check("clr wrong 2", ra_login(&l, "ada", "wrong one", 3000, &owner) == RA_E_DENIED);
   check("clr right", ra_login(&l, "ada", "correct horse", 3000, &owner) == RA_OK);
@@ -152,13 +142,11 @@ fn main() -> int32 {
   check("clr wrong 4", ra_login(&l, "ada", "wrong one", 3000, &owner) == RA_E_DENIED);
   check("clr right again", ra_login(&l, "ada", "correct horse", 3000, &owner) == RA_OK);
 
-  // ---- 5. window ----
   check("win wrong 1", ra_login(&l, "ada", "wrong one", 2000, &owner) == RA_E_DENIED);
   check("win wrong 2", ra_login(&l, "ada", "wrong one", 2000, &owner) == RA_E_DENIED);
   check("win wrong 3 after window", ra_login(&l, "ada", "wrong one", 2100, &owner) == RA_E_DENIED);
   check("win right not locked", ra_login(&l, "ada", "correct horse", 2100, &owner) == RA_OK);
 
-  // ---- 6. unknown logins lock too ----
   check("unk wrong 1", ra_login(&l, "nobody", "wrong one", 5000, &owner) == RA_E_DENIED);
   check("unk wrong 2", ra_login(&l, "nobody", "wrong one", 5000, &owner) == RA_E_DENIED);
   check("unk wrong 3", ra_login(&l, "nobody", "wrong one", 5000, &owner) == RA_E_DENIED);
@@ -168,7 +156,6 @@ fn main() -> int32 {
   check("clear no counter", ra_lockout_clear(&l, "never-seen") == RA_OK);
   check("clear empty login", ra_lockout_clear(&l, "") == RA_E_USAGE);
 
-  // ---- 7. rehash (MODERATE is slow: once) ----
   var db7: TstDb;
   tst_init(&db7);
   var st7: RaStores;
@@ -200,8 +187,6 @@ fn main() -> int32 {
   return 0;
 }
 
-// Compile-time check: code that signs users in fits a closed function type
-// (a handler typed `with alloc, syscall, asm`).
 fn login_job(a: RaAuth*) -> int32 {
   var uid: int64 = 0;
   return ra_login(a, "ada", "correct horse", 0, &uid);

@@ -1,6 +1,4 @@
 // tests/store_test: the store contracts (src/store.mettle) exercised through
-// the public ra_store_* / ra_token_* wrappers over a test-only in-memory
-// backend. A test program; `mbuild test` builds and runs it, `-r` in release.
 
 import "std/io";
 import "std/mem";
@@ -16,9 +14,6 @@ fn check(name: string, ok: bool) {
   }
 }
 
-// ---- helpers ----
-
-// Fills a token with the SHA-256 of `secret` as its key.
 fn tst_make_token(t: RaToken*, secret: string, owner: int64) {
   memset((rawptr)t, 0, (int64)sizeof(RaToken));
   var h: CrSha256;
@@ -42,7 +37,6 @@ fn main() -> int32 {
   var tst: RaTokenStore;
   tst_bind(&stores, &cst, &kst, &tst, &db);
 
-  // ---- completeness ----
   var zc: RaCredStore;
   var zk: RaCounterStore;
   var zt: RaTokenStore;
@@ -65,7 +59,6 @@ fn main() -> int32 {
   check("incomplete ctr_prune is USAGE", ra_store_ctr_prune(&zk, 0, 0) == RA_E_USAGE);
   check("incomplete tok_prune is USAGE", ra_store_tok_prune(&zt, 0) == RA_E_USAGE);
 
-  // ---- tokens ----
   var t1: RaToken;
   var t2: RaToken;
   var t3: RaToken;
@@ -102,7 +95,6 @@ fn main() -> int32 {
   check("list owner 2 count", ra_store_tok_list(&tst, 2, 0, &page[0], 4) == 1);
   check("list unknown owner", ra_store_tok_list(&tst, 77, 0, &page[0], 4) == 0);
 
-  // put of the same key replaces; count stays the same.
   var t1b: RaToken;
   tst_make_token(&t1b, "rat_test1", 1);
   check("scope t1b", ra_token_set_scope(&t1b, "publish") == RA_OK);
@@ -114,7 +106,6 @@ fn main() -> int32 {
   check("replaced scope", ra_token_scope(&got1b) == "publish");
   check("replaced label", ra_token_label(&got1b) == "renamed");
 
-  // ---- tok_list paging ----
   var one: RaToken[1];
   check("page cap1 skip0", ra_store_tok_list(&tst, 1, 0, &one[0], 1) == 1);
   check("page cap1 skip1", ra_store_tok_list(&tst, 1, 1, &one[0], 1) == 1);
@@ -122,13 +113,11 @@ fn main() -> int32 {
   check("list cap 0 is USAGE", ra_store_tok_list(&tst, 1, 0, &one[0], 0) == RA_E_USAGE);
   check("list skip -1 is USAGE", ra_store_tok_list(&tst, 1, -1, &one[0], 1) == RA_E_USAGE);
 
-  // ---- delete ----
   check("del t2", ra_store_tok_del(&tst, &t2.key[0]) == RA_OK);
   check("get after del", ra_store_tok_get(&tst, &t2.key[0], &miss) == RA_E_NOT_FOUND);
   check("del again", ra_store_tok_del(&tst, &t2.key[0]) == RA_E_NOT_FOUND);
   check("list after del", ra_store_tok_list(&tst, 1, 0, &page[0], 4) == 1);
 
-  // ---- counters ----
   var ck: CrSha256;
   tst_key_of(&ck, "login:ada");
   var c: RaCounter;
@@ -149,7 +138,6 @@ fn main() -> int32 {
   check("ctr get after del", ra_store_ctr_get(&kst, &ck.b[0], &cg) == RA_E_NOT_FOUND);
   check("ctr del again", ra_store_ctr_del(&kst, &ck.b[0]) == RA_E_NOT_FOUND);
 
-  // ---- credentials ----
   var cred: RaCredential;
   check("cred ada", ra_store_cred_get(&cst, "ada", &cred) == RA_OK);
   check("cred ada owner", cred.owner == 1);
@@ -171,7 +159,6 @@ fn main() -> int32 {
   check("stored hash rejects wrong", !ra_password_verify(&cred2.hash, "correct horsf"));
   check("set_hash owner 99", ra_store_cred_set_hash(&cst, 99, &h) == RA_E_NOT_FOUND);
 
-  // ---- prune (fresh store so the count is exact) ----
   var db2: TstDb;
   tst_init(&db2);
   var stores2: RaStores;
@@ -228,8 +215,6 @@ fn main() -> int32 {
   return 0;
 }
 
-// Compile-time check: code that calls through the stores fits a closed
-// function type (a handler typed `with alloc, syscall, asm`).
 fn prune_job(ts: RaTokenStore*) -> int32 {
   return ra_store_tok_prune(ts, 0);
 }

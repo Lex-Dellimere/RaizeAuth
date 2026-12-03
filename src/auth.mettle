@@ -1,4 +1,4 @@
-// raize_auth/auth: the whole library in one import. No exports of its own; it
+// raize_auth/auth: the whole library in one import. no exports of its own, it
 import "cryptex/cryptex";
 import "status";
 import "password";

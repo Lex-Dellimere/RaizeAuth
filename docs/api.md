@@ -11,7 +11,7 @@ Exported functions by module. Import a module as `import "raize_auth/<module>";`
 
 - `ra_login(a: RaAuth*, login: string, pw: string, now: int64, owner: int64*) -> int32` Signs a user in with a login and password.
 - `ra_set_password(a: RaAuth*, owner: int64, pw: string) -> int32` Sets a user's password (sign-up, change, or reset): checks the policy, hashes at cfg.pw_preset and stores the hash.
-- `ra_lockout_clear(a: RaAuth*, login: string) -> int32` Clears a login's lockout (an admin unlock, or after a password reset).
+- `ra_lockout_clear(a: RaAuth*, login: string) -> int32` Clears a login's lockout (by an admin or after a password reset).
 
 ## password
 

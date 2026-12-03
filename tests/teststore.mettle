@@ -22,7 +22,9 @@ export fn tst_init(db: TstDb*) {
 fn tst_tok_find(db: TstDb*, key: uint8*) -> int32 {
   var i: int32 = 0;
   while (i < 16) {
-    if (db->tok_used[i] != 0 && memcmp((rawptr)&db->tokens[i].key[0], (rawptr)key, 32) == 0) { return i; }
+    if (db->tok_used[i] != 0 && memcmp((rawptr)&db->tokens[i].key[0], (rawptr)key, 32) == 0) {
+      return i;
+    }
     i = i + 1;
   }
   return -1;
@@ -31,7 +33,9 @@ fn tst_tok_find(db: TstDb*, key: uint8*) -> int32 {
 fn tst_ctr_find(db: TstDb*, key: uint8*) -> int32 {
   var i: int32 = 0;
   while (i < 8) {
-    if (db->ctr_used[i] != 0 && memcmp((rawptr)&db->counters[i].key[0], (rawptr)key, 32) == 0) { return i; }
+    if (db->ctr_used[i] != 0 && memcmp((rawptr)&db->counters[i].key[0], (rawptr)key, 32) == 0) {
+      return i;
+    }
     i = i + 1;
   }
   return -1;
@@ -43,7 +47,10 @@ fn tst_tok_put(ctx: rawptr, r: RaToken*) -> int32 {
   if (i < 0) {
     var j: int32 = 0;
     while (j < 16) {
-      if (db->tok_used[j] == 0) { i = j; break; }
+      if (db->tok_used[j] == 0) {
+        i = j;
+        break;
+      }
       j = j + 1;
     }
   }
@@ -102,7 +109,10 @@ fn tst_ctr_put(ctx: rawptr, r: RaCounter*) -> int32 {
   if (i < 0) {
     var j: int32 = 0;
     while (j < 8) {
-      if (db->ctr_used[j] == 0) { i = j; break; }
+      if (db->ctr_used[j] == 0) {
+        i = j;
+        break;
+      }
       j = j + 1;
     }
   }
@@ -184,7 +194,13 @@ fn tst_ctr_prune(ctx: rawptr, now: int64, before: int64) -> int32 {
   return removed;
 }
 
-export fn tst_bind(stores: RaStores*, cs: RaCredStore*, ks: RaCounterStore*, ts: RaTokenStore*, db: TstDb*) {
+export fn tst_bind(
+  stores: RaStores*,
+  cs: RaCredStore*,
+  ks: RaCounterStore*,
+  ts: RaTokenStore*,
+  db: TstDb*
+) {
   cs->ctx = (rawptr)db;
   cs->get = &tst_cred_get;
   cs->set_hash = &tst_cred_set_hash;

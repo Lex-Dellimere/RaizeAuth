@@ -20,7 +20,10 @@ fn fresh(a: RaAuth*, st: RaStores*, cfg: RaConfig*) -> bool {
 }
 
 fn main() -> int32 {
-  if (cr_init() != CR_OK) { println("FAIL cr_init"); return 1; }
+  if (cr_init() != CR_OK) {
+    println("FAIL cr_init");
+    return 1;
+  }
 
   var db: TstDb;
   tst_init(&db);
@@ -98,7 +101,10 @@ fn main() -> int32 {
   check("login empty", ra_login(&a, "", "correct horse", now, &owner) == RA_E_USAGE);
   var long_login: string = "a";
   var li: int32 = 0;
-  while (li < 8) { long_login = long_login + long_login; li = li + 1; }
+  while (li < 8) {
+    long_login = long_login + long_login;
+    li = li + 1;
+  }
   check("login 256 ok length", long_login.length == 256);
   long_login = long_login + "a";
   check("login 257 length", long_login.length == 257);
@@ -182,7 +188,10 @@ fn main() -> int32 {
   check("rehash still verifies", ra_password_verify(&c1.hash, "correct horse"));
   check("rehash owner kept", c1.owner == 1);
 
-  if (g_fail != 0) { println("login: {g_fail} failed"); return 1; }
+  if (g_fail != 0) {
+    println("login: {g_fail} failed");
+    return 1;
+  }
   println("OK login");
   return 0;
 }

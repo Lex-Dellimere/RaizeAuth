@@ -8,7 +8,7 @@ export const RA_E_CONFLICT: int32 = -4;
 export const RA_E_FULL: int32 = -5;
 export const RA_E_NOMEM: int32 = -6;
 export const RA_E_UNSUPPORTED: int32 = -7;
-/// The store's backend failed (a database error, a closed connection).
+/// the store's backend failed (a database error, a closed connection).
 export const RA_E_STORE: int32 = -8;
 export const RA_E_IO: int32 = -9;
 export const RA_E_EXPIRED: int32 = -10;
@@ -19,8 +19,8 @@ export const RA_E_SCOPE: int32 = -14;
 export const RA_E_DENIED: int32 = -17;
 export const RA_E_CRYPTO: int32 = -18;
 
-/// returns: a short lowercase phrase; "unknown status" for any other value
-/// owns:    the result is a static string; never free it
+/// returns: a short lowercase phrase, "unknown status" for any other value
+/// owns:    the result is a static string, never free it
 export fn ra_status_text(code: int32) -> string {
   if (code == RA_OK) { return "ok"; }
   if (code == RA_E_USAGE) { return "misuse"; }

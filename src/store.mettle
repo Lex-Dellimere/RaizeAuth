@@ -5,12 +5,12 @@ import "std/conv";
 import "cryptex/cryptex";
 import "status";
 
-/// Longest token scope, in bytes (space-separated scope names).
+/// longest token scope, in bytes (space-separated scope names).
 export const RA_SCOPE_CAP: int32 = 128;
-/// Longest token label, in bytes (a name the user gave the token).
+/// longest token label, in bytes (a name the user gave the token).
 export const RA_LABEL_CAP: int32 = 64;
 
-/// owns:    plain value; key is SHA-256 of the token text, never the token
+/// owns:    plain value, key is SHA-256 of the token text, never the token
 export struct RaToken {
   key: uint8[32];
   owner: int64;
@@ -24,7 +24,7 @@ export struct RaToken {
   label: uint8[64];
 }
 
-/// owns:    plain value; key is SHA-256 of the lockout key text
+/// owns:    plain value, key is SHA-256 of the lockout key text
 export struct RaCounter {
   key: uint8[32];
   failures: int32;
@@ -32,7 +32,7 @@ export struct RaCounter {
   locked_until: int64;
 }
 
-/// owns:    plain value; hash is an Argon2id string (ra_password_text form)
+/// owns:    plain value, hash is an Argon2id string (ra_password_text form)
 export struct RaCredential {
   owner: int64;
   disabled: int32;
@@ -46,7 +46,7 @@ export struct RaCredStore {
   set_hash: fn(rawptr, int64, CrPwHash*) -> int32 with alloc, syscall;
 }
 
-/// Lockout counters, keyed by 32 bytes.
+/// lockout counters, keyed by 32 bytes.
 /// owns:    the app owns ctx and the backend
 export struct RaCounterStore {
   ctx: rawptr;
@@ -67,7 +67,7 @@ export struct RaTokenStore {
   prune: fn(rawptr, int64) -> int32 with alloc, syscall;
 }
 
-/// owns:    borrows each store; the app keeps them alive while RaAuth is used
+/// owns:    borrows each store, the app keeps them alive while RaAuth is used
 export struct RaStores {
   creds: RaCredStore*;
   counters: RaCounterStore*;
@@ -94,7 +94,7 @@ export fn ra_store_tok_complete(s: RaTokenStore*) -> bool {
 }
 
 /// returns: the scope ("" for none)
-/// owns:    borrows t; copy it before t changes
+/// owns:    borrows t, copy it before t changes
 export fn ra_token_scope(t: RaToken*) -> string {
   return str_from_bytes((cstring)&t->scope[0], (int64)t->scope_len);
 }
@@ -110,7 +110,7 @@ export fn ra_token_set_scope(t: RaToken*, scope: string) -> int32 {
 }
 
 /// returns: the label ("" for none)
-/// owns:    borrows t; copy it before t changes
+/// owns:    borrows t, copy it before t changes
 export fn ra_token_label(t: RaToken*) -> string {
   return str_from_bytes((cstring)&t->label[0], (int64)t->label_len);
 }
@@ -187,7 +187,13 @@ export fn ra_store_tok_del(s: RaTokenStore*, key: uint8*) -> int32 {
 
 /// returns: the count written (0 = no more), or an error (< 0)
 /// owns:    the backend copies into out[0..count]
-export fn ra_store_tok_list(s: RaTokenStore*, owner: int64, skip: int64, out: RaToken*, cap: int32) -> int32 {
+export fn ra_store_tok_list(
+  s: RaTokenStore*,
+  owner: int64,
+  skip: int64,
+  out: RaToken*,
+  cap: int32
+) -> int32 {
   if (!ra_store_tok_complete(s) || out == 0 || cap < 1 || skip < 0) { return RA_E_USAGE; }
   return s->list(s->ctx, owner, skip, out, cap);
 }
@@ -202,7 +208,9 @@ export fn ra_store_tok_prune(s: RaTokenStore*, now: int64) -> int32 {
   var cs: RaCredStore;
   var ks: RaCounterStore;
   var ts: RaTokenStore;
-  if (ra_store_cred_complete(&cs) || ra_store_ctr_complete(&ks) || ra_store_tok_complete(&ts)) { return 1; }
+  if (ra_store_cred_complete(&cs) || ra_store_ctr_complete(&ks) || ra_store_tok_complete(&ts)) {
+    return 1;
+  }
   if (ra_store_cred_complete((RaCredStore*)0)) { return 2; }
   var t: RaToken;
   if (ra_store_tok_put(&ts, &t) != RA_E_USAGE) { return 3; }

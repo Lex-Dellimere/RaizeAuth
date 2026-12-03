@@ -27,7 +27,10 @@ fn tst_key_of(out: CrSha256*, secret: string) {
 }
 
 fn main() -> int32 {
-  if (cr_init() != CR_OK) { println("FAIL cr_init"); return 1; }
+  if (cr_init() != CR_OK) {
+    println("FAIL cr_init");
+    return 1;
+  }
 
   var db: TstDb;
   tst_init(&db);
@@ -49,7 +52,10 @@ fn main() -> int32 {
   check("cred complete after bind", ra_store_cred_complete(&cst));
   check("ctr complete after bind", ra_store_ctr_complete(&kst));
   check("tok complete after bind", ra_store_tok_complete(&tst));
-  check("stores point at them", stores.creds == &cst && stores.counters == &kst && stores.tokens == &tst);
+  check(
+    "stores point at them",
+    stores.creds == &cst && stores.counters == &kst && stores.tokens == &tst
+  );
   var probe: RaToken;
   check("incomplete tok_put is USAGE", ra_store_tok_put(&zt, &probe) == RA_E_USAGE);
   var pcred: RaCredential;
@@ -210,7 +216,10 @@ fn main() -> int32 {
   check("tok prune again removes none", ra_store_tok_prune(&tst2, now) == 0);
   check("ctr prune again removes none", ra_store_ctr_prune(&kst2, now, now) == 0);
 
-  if (g_fail != 0) { println("store: {g_fail} failed"); return 1; }
+  if (g_fail != 0) {
+    println("store: {g_fail} failed");
+    return 1;
+  }
   println("OK store");
   return 0;
 }
@@ -219,7 +228,12 @@ fn prune_job(ts: RaTokenStore*) -> int32 {
   return ra_store_tok_prune(ts, 0);
 }
 
-fn run_closed(job: fn(RaTokenStore*) -> int32 with alloc, syscall, asm, ts: RaTokenStore*) -> int32 {
+fn run_closed(
+  job: fn(RaTokenStore*) -> int32 with alloc,
+  syscall,
+  asm,
+  ts: RaTokenStore*
+) -> int32 {
   return job(ts);
 }
 
